@@ -1,0 +1,36 @@
+[obs]
+# Host and password of OBS instance to connect to
+address = "ws://127.0.0.1:4455"
+password = "password"
+# How much to delay between screenshot capture attempts
+process_interval_ms = 250
+# How much to delay the next triggering of recording
+cooldown_interval_ms = 2000
+
+## Example game configuration
+## This can also be stored in a separate file which can then be loaded with `--template other_file.toml`
+[sensing]
+# Name of the scene to which the template applies. When mismatched, no sensing is being done.
+scene_name = "PS4"
+# Name of the SOURCE inside the scene in which to look for the markers
+source_name = "Media Source"
+regions = [
+    ## Example trigger. This is pointing at a white font label on a solid black background and triggers a recording when the number changes.
+    # Fields:
+    # - kind: "trigger"
+    # - x, y, w, h: rectangle of the trigger item in the SOURCE coordinate space. Use the `--preview` flag to make sure you didn't miss it.
+    # - channels: array of any of "r", "g", "b". Which channels to sense in. E.g. ["b"] only senses in the blue channel. Default RGB which is essentially grayscale.
+    # - min_threshold: 0.0~255.0 the minimum CHANGE of the average value of `channels`' pixels in the area between screenshots to consider the trigger fired. Found experimentally.
+    # - max_threshold: 0.0~255.0 the maximum CHANGE of the average value of pixels in the area, above which the trigger event is considered noise and not an event and filtered out.
+    { x = 1255, y = 5, w = 50, h = 25, channels = ["r", "g", "b"], min_threshold = 0.8, max_threshold = 15.0, kind = "trigger" },
+
+    ## Example blocker. This is pointing at a static black background of an in-game UI which designates we are in the game and not in e.g. a pause menu.
+    ## When a blocker is active, the triggers do not cause a recording to happen even if they are fired.
+    # Fields:
+    # - kind: "blocker"
+    # - x, y, w, h: rectangle of the blocker item in the SOURCE coordinate space. Use the `--preview` flag to make sure you didn't miss it.
+    # - channels: array of any of "r", "g", "b". Which channels to sense in. E.g. ["b"] only senses in the blue channel. Default RGB which is essentially grayscale.
+    # - min_threshold: 0.0~255.0 the minimum average value of `channels`' pixels in the area to consider the blocker fired. Found experimentally.
+    # - max_threshold: 0.0~255.0 the maximum average value of pixels in the area, above which the trigger event is considered noise and not an event and filtered out.
+    { x = 1310, y = 5, w = 5, h = 25, channels = ["r", "g", "b"], min_threshold = 0.1, max_threshold = 255.0, kind = "blocker" },
+]
